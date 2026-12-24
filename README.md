@@ -88,7 +88,7 @@ utterances:
 ## Robustness Score
 
 ```
-ROBUSTNESS SCORE: 74/100  Grade: C
+ROBUSTNESS SCORE: 76/100  Grade: C
 
 Component Scores:
   Clean baseline:       88% → 88 pts (×0.20 = 17.6)
@@ -137,10 +137,7 @@ pip install click pyyaml
 
 ```bash
 # Run a test set from a YAML/JSON file
-voice-lab run fixtures/balance_inquiry.yaml
-
-# List available test fixtures
-voice-lab list
+voice-lab run --test-set fixtures/balance_inquiry.yaml
 
 # Show help
 voice-lab --help
@@ -148,16 +145,11 @@ voice-lab --help
 
 ### Configuration
 
-No configuration file required. Test sets are YAML or JSON files you point the CLI at. Place your own test fixtures anywhere and pass the path to `voice-lab run`.
+No configuration file required. Test sets are YAML or JSON files you point the CLI at. Place your own test fixtures anywhere and pass the path to `voice-lab run --test-set`.
 
-To use the LLM-backed classifier (instead of the rule-based default), set your provider API key:
+The LLM classifier (`--classifier llm`) is a scaffold: it reads `LLM_API_KEY` but makes no API call yet, so every utterance is reported as `ambiguous`. Implement the call in `src/src/classifier/llm_adapter.py` before relying on it.
 
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...   # for Claude
-voice-lab run fixtures/balance_inquiry.yaml --classifier llm
-```
-
-Evidence logs are written to `runs/` as JSONL files, one entry per utterance result.
+Evidence is appended to `runs/evidence.log.jsonl` (JSONL, one entry per run).
 
 ### Tests
 

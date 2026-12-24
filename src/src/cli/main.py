@@ -92,6 +92,19 @@ def run(
     else:
         clf = RuleBasedClassifier()
 
+    # The rule classifier can only recognise labels it has keywords for.
+    warning = ""
+    if (
+        isinstance(clf, RuleBasedClassifier)
+        and ts.expected_label.lower() not in clf.keyword_map
+    ):
+        warning = f"no keywords for label '{ts.expected_label}'"
+        click.echo(
+            f"Warning: {warning}, so the pass rate is not meaningful. "
+            f"The rule classifier knows: {', '.join(clf.keyword_map)}.",
+            err=True,
+        )
+
     # 3. Run the test set
     results = run_test_set(ts, clf)
 
@@ -104,6 +117,9 @@ def run(
         click.echo(render_text(report))
 
     # 5. Append evidence
-    entry = create_evidence_entry(report, note=note or f"classifier={classifier}")
+    note = note or f"classifier={classifier}"
+    if warning:
+        note = f"{note}; warning: {warning}"
+    entry = create_evidence_entry(report, note=note)
     append_evidence(entry, log_path)
     click.echo(f"\nEvidence logged to {log_path}", err=True)

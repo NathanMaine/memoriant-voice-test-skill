@@ -10,6 +10,5 @@
   "repository": "https://github.com/NathanMaine/memoriant-voice-test-skill",
   "license": "MIT",
   "keywords": ["voice", "nlu", "robustness", "testing", "intent-classification", "noise-injection", "speech", "memoriant"],
-  "skills": "./skills/",
-  "agents": "./agents/"
+  "skills": "./skills/"
 }

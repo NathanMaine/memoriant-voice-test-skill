@@ -28,7 +28,7 @@ Claude Opus 4.6 with extended thinking — robustness analysis requires multi-va
 
 Apply the weighted robustness formula:
 - Clean baseline: 20% weight
-- Noise resilience: 30% weight (clean vs. noise tag pass rate ratio)
+- Noise resilience: 30% weight (pass rate on noise-tagged utterances)
 - Disfluency resilience: 25% weight
 - Low-confidence handling: 15% weight
 - Run consistency: 10% weight (inverse of pass rate standard deviation)

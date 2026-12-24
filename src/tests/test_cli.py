@@ -1,5 +1,6 @@
 """Tests for src.cli.main -- CLI integration tests."""
 
+import inspect
 import json
 import os
 
@@ -11,7 +12,10 @@ from src.cli.main import cli
 
 @pytest.fixture()
 def runner():
-    return CliRunner(mix_stderr=False)
+    # click < 8.2 mixes stderr into stdout unless told otherwise; 8.2 removed the flag.
+    if "mix_stderr" in inspect.signature(CliRunner).parameters:
+        return CliRunner(mix_stderr=False)
+    return CliRunner()
 
 
 @pytest.fixture()
@@ -46,7 +50,7 @@ class TestCLIRun:
             ["run", "--test-set", yaml_fixture, "--format", "json", "--log", log_path],
         )
         assert result.exit_code == 0
-        parsed = json.loads(result.output)
+        parsed = json.loads(result.stdout)
         assert parsed["test_set_id"] == "balance-inquiry"
         assert "summary" in parsed
         assert "results" in parsed
@@ -58,7 +62,7 @@ class TestCLIRun:
             ["run", "--test-set", json_fixture, "--format", "json", "--log", log_path],
         )
         assert result.exit_code == 0
-        parsed = json.loads(result.output)
+        parsed = json.loads(result.stdout)
         assert parsed["test_set_id"] == "balance-inquiry-json"
 
     def test_evidence_log_created(self, runner, yaml_fixture, tmp_path):
@@ -100,7 +104,7 @@ class TestCLIRun:
             ],
         )
         assert result.exit_code == 0
-        parsed = json.loads(result.output)
+        parsed = json.loads(result.stdout)
         # LLM adapter returns ambiguous for everything without a key
         for r in parsed["results"]:
             assert r["outcome"] == "ambiguous"

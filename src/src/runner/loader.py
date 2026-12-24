@@ -79,7 +79,18 @@ def _parse_json(raw: str, filepath: Path) -> dict[str, Any]:
 
 
 def _validate_and_build(data: dict[str, Any], filepath: Path) -> VoiceTestSet:
-    """Validate required fields and build a VoiceTestSet."""
+    """Validate required fields and build a VoiceTestSet.
+
+    Also accepts the plugin skills' format: ``id`` and ``expected_intent``
+    instead of ``test_set_id`` and ``expected_label``, with utterance ids
+    optional and ``tags`` kept in the utterance metadata.
+    """
+    skill_format = "expected_intent" in data and "expected_label" not in data
+    if skill_format:
+        data = {**data, "expected_label": data["expected_intent"]}
+        if "test_set_id" not in data and "id" in data:
+            data["test_set_id"] = data["id"]
+
     missing = []
     for key in ("test_set_id", "expected_label", "utterances"):
         if key not in data:
@@ -100,6 +111,8 @@ def _validate_and_build(data: dict[str, Any], filepath: Path) -> VoiceTestSet:
                 f"Utterance at index {idx} must be a mapping in {filepath}"
             )
         uid = item.get("id")
+        if not uid and skill_format:
+            uid = f"u{idx + 1}"
         text = item.get("text")
         if not uid or not text:
             raise LoaderError(
@@ -108,6 +121,8 @@ def _validate_and_build(data: dict[str, Any], filepath: Path) -> VoiceTestSet:
         metadata = item.get("metadata", {})
         if not isinstance(metadata, dict):
             metadata = {}
+        if "tags" in item:
+            metadata = {**metadata, "tags": item["tags"]}
         utterances.append(Utterance(id=str(uid), text=str(text), metadata=metadata))
 
     logger.info(

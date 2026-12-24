@@ -25,8 +25,8 @@ Takes evidence log entries (from `run-voice-tests`) and computes a multi-dimensi
 ```
 Robustness Score = weighted average of:
   - Clean pass rate                    × 0.20 (baseline)
-  - Noise resilience                   × 0.30 (clean_pass_rate / noise_pass_rate)
-  - Disfluency resilience              × 0.25 (clean_pass_rate / disfluent_pass_rate)
+  - Noise resilience                   × 0.30 (noise_pass_rate)
+  - Disfluency resilience              × 0.25 (disfluent_pass_rate)
   - Low-confidence handling            × 0.15 (ambiguous routed correctly)
   - Consistency across runs            × 0.10 (standard deviation of pass rates)
 
@@ -101,7 +101,7 @@ Test Set:     <id>
 Runs analyzed: <N>
 Last run:      <ISO timestamp>
 
-ROBUSTNESS SCORE: 74/100  Grade: C
+ROBUSTNESS SCORE: 76/100  Grade: C
 
 Component Scores:
   Clean baseline:          88% pass rate    → 88 pts (×0.20 = 17.6)
