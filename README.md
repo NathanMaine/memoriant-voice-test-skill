@@ -14,14 +14,16 @@ A Claude Code plugin for voice NLU robustness testing. Run structured test sets 
 ## Install
 
 ```bash
-/install NathanMaine/memoriant-voice-test-skill
+/plugin marketplace add NathanMaine/memoriant-marketplace
+/plugin install memoriant-voice-test-skill@memoriant-marketplace
 ```
 
 ## Cross-Platform Support
 
 ### Claude Code (Primary)
 ```bash
-/install NathanMaine/memoriant-voice-test-skill
+/plugin marketplace add NathanMaine/memoriant-marketplace
+/plugin install memoriant-voice-test-skill@memoriant-marketplace
 ```
 
 ### OpenAI Codex CLI

@@ -40,7 +40,8 @@ Agent file: `agents/robustness-analyst-agent.md`
 
 ```bash
 # Claude Code (primary)
-/install NathanMaine/memoriant-voice-test-skill
+/plugin marketplace add NathanMaine/memoriant-marketplace
+/plugin install memoriant-voice-test-skill@memoriant-marketplace
 
 # OpenAI Codex CLI
 git clone https://github.com/NathanMaine/memoriant-voice-test-skill.git ~/.codex/skills/voice-test
