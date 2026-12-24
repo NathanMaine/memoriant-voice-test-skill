@@ -52,6 +52,7 @@ class ClassificationResult:
     outcome: Outcome
     confidence: float | None = None
     details: str = ""
+    tags: list[str] = field(default_factory=list)
 
 
 @dataclass

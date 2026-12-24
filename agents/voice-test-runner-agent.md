@@ -1,3 +1,8 @@
+---
+name: voice-test-runner-agent
+description: "Runs voice NLU test sets, classifies utterances and produces evidence-backed pass, fail and ambiguous reports."
+---
+
 # Voice Test Runner Agent
 
 ## Identity
@@ -47,6 +52,8 @@ Every test run must log:
 - Total, pass, fail, ambiguous counts
 - Pass rate (2 decimal places)
 - Optional user note
+
+Also save each run's per-utterance results, with their tags, to `runs/results-<timestamp>.json`. Tag-level robustness scoring reads that file.
 
 ## Handoff Protocol
 

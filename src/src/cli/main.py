@@ -14,8 +14,8 @@ import click
 
 from src.classifier.llm_adapter import LLMClassifier
 from src.classifier.rule_based import RuleBasedClassifier
-from src.evidence.logger import append_evidence, create_evidence_entry
-from src.report.reporter import build_report, render_json, render_text
+from src.evidence.logger import append_evidence, create_evidence_entry, write_results
+from src.report.reporter import build_report, render_json, render_text, report_to_dict
 from src.runner.loader import LoaderError, load_test_set
 from src.runner.runner import run_test_set
 
@@ -104,6 +104,18 @@ def run(
             f"The rule classifier knows: {', '.join(clf.keyword_map)}.",
             err=True,
         )
+    # Without a working, configured adapter the results say nothing about the utterances.
+    if isinstance(clf, LLMClassifier) and not (clf.implemented and clf.api_key):
+        warning = (
+            "LLM_API_KEY is not set"
+            if clf.implemented
+            else "the LLM classifier makes no API call yet"
+        )
+        click.echo(
+            f"Warning: {warning}, so every utterance is ambiguous and the "
+            "pass rate is not meaningful.",
+            err=True,
+        )
 
     # 3. Run the test set
     results = run_test_set(ts, clf)
@@ -123,3 +135,17 @@ def run(
     entry = create_evidence_entry(report, note=note)
     append_evidence(entry, log_path)
     click.echo(f"\nEvidence logged to {log_path}", err=True)
+    try:
+        results_path = write_results(
+            {"classifier": classifier.lower(), **report_to_dict(report)},
+            entry.timestamp,
+            log_path,
+        )
+    except OSError as exc:
+        click.echo(f"Warning: per-utterance results were not saved: {exc}", err=True)
+    else:
+        click.echo(f"Per-utterance results saved to {results_path}", err=True)
+
+
+if __name__ == "__main__":
+    cli()

@@ -1,3 +1,8 @@
+---
+name: inject-noise
+description: "Generate noisy utterance variants (background noise markers, disfluencies, phrasing mutations, accent and speed tags) from a clean voice test set. Use when asked to augment a test set or add noise to utterances."
+---
+
 # inject-noise
 
 Generate noisy variants of voice utterances: background noise simulation, accent variation markers, speed changes, disfluencies, and phrasing mutations. Augments test sets for robustness evaluation.

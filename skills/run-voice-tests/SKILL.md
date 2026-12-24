@@ -1,3 +1,8 @@
+---
+name: run-voice-tests
+description: "Run a YAML or JSON voice NLU test set against a rule-based or LLM classifier, report pass, fail and ambiguous results, and append to the evidence log. Use when asked to run voice robustness tests or evaluate a voice test set."
+---
+
 # run-voice-tests
 
 Execute a voice NLU test set against a classifier and produce a robustness report with aggregate pass/fail/ambiguous statistics.
@@ -138,7 +143,23 @@ Append a JSONL entry to `runs/evidence.log.jsonl`:
 }
 ```
 
+### Step 7: Save Per-Utterance Results
+
+The evidence log holds only totals. `score-robustness` needs each utterance's tags, so also write `runs/results-<timestamp>.json` (the same timestamp as the log entry, with `:` replaced by `-`):
+
+```json
+{
+  "timestamp": "<ISO>",
+  "test_set_id": "<id>",
+  "classifier": "<rule|llm>",
+  "results": [
+    {"text": "<utterance>", "tags": ["clean"], "predicted_label": "<intent>", "confidence": "<high|medium|low>", "outcome": "pass"}
+  ]
+}
+```
+
 ## Output Files
 
 - Terminal: full test report
 - `runs/evidence.log.jsonl`: appended evidence entry
+- `runs/results-<timestamp>.json`: per-utterance results with tags

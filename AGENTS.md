@@ -45,7 +45,6 @@ Agent file: `agents/robustness-analyst-agent.md`
 
 # OpenAI Codex CLI
 git clone https://github.com/NathanMaine/memoriant-voice-test-skill.git ~/.codex/skills/voice-test
-codex --enable skills
 
 # Google Gemini CLI
 gemini extensions install https://github.com/NathanMaine/memoriant-voice-test-skill.git --consent

@@ -1,3 +1,8 @@
+---
+name: robustness-analyst-agent
+description: "Analyzes voice test evidence to score robustness, find failure patterns and trends, and recommend improvements."
+---
+
 # Robustness Analyst Agent
 
 ## Identity

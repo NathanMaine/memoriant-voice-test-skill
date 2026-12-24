@@ -61,6 +61,7 @@ def run_test_set(
                 outcome=outcome,
                 confidence=cr.confidence,
                 details=cr.details,
+                tags=_tag_list(utterance.metadata.get("tags")),
             )
         )
 
@@ -70,6 +71,15 @@ def run_test_set(
         len(results),
     )
     return results
+
+
+def _tag_list(tags: object) -> list[str]:
+    """Normalise a ``tags`` value, which may be missing, one string, or a list."""
+    if tags is None:
+        return []
+    if isinstance(tags, list):
+        return [str(tag) for tag in tags]
+    return [str(tags)]
 
 
 def _build_label_list(

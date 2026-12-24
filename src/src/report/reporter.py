@@ -138,4 +138,6 @@ def _result_dict(r: ClassificationResult) -> dict[str, Any]:
         d["confidence"] = r.confidence
     if r.details:
         d["details"] = r.details
+    if r.tags:
+        d["tags"] = r.tags
     return d

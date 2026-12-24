@@ -1,3 +1,8 @@
+---
+name: score-robustness
+description: "Compute a weighted voice NLU robustness score (0-100, grade A to F) from test evidence, comparing clean and noisy results. Use when asked how robust a voice system or classifier is."
+---
+
 # score-robustness
 
 Compute a comprehensive robustness score for a voice NLU system by comparing performance across clean vs. noisy test variants, tag categories, and classifier confidence bands.

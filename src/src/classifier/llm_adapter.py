@@ -26,6 +26,9 @@ class LLMClassifier:
     credentials.
     """
 
+    # Set to True once ``predict`` makes a real call, to drop the CLI warning.
+    implemented = False
+
     def __init__(self) -> None:
         self.api_key = os.environ.get("LLM_API_KEY", "")
         if not self.api_key:

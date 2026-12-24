@@ -2,29 +2,28 @@
 
 ## What This Plugin Does
 
-This plugin consists entirely of markdown instruction files (SKILL.md and agent .md files). It contains:
-- No executable code
-- No shell scripts
-- No network calls
-- No file system modifications beyond what Claude Code normally does
+The repository has two parts:
 
-All voice test execution, noise injection, and robustness scoring is performed by Claude Code using its standard tools, guided by the skill instructions in this plugin.
+- **The plugin:** markdown instruction files (`skills/*/SKILL.md` and `agents/*.md`) and JSON manifests. Voice test execution, noise injection and robustness scoring through the skills are performed by your coding assistant using its standard tools.
+- **A bundled Python CLI:** the `voice-lab` package in `src/`, with its tests. It runs only if you install or invoke it yourself. It depends on `click` and `pyyaml`, reads the test set you point it at with `yaml.safe_load` or `json`, and makes no network calls.
 
 ## Data Handling
 
-Voice utterance data you provide is processed locally by your AI coding assistant:
+Voice utterance data you give the skills is processed by your AI coding assistant. If it uses a cloud model, that text is sent to the model provider, whichever classifier you choose. The `voice-lab` CLI processes data on your machine only.
+
 - Test set files (YAML/JSON) are read from your local workspace
 - Evidence logs are written locally to `runs/evidence.log.jsonl`
+- Per-utterance results, including utterance text, are written beside the log as `results-<timestamp>.json`
 - Robustness reports are written to your local `runs/` directory
 - No test data or evidence is transmitted to external servers by this plugin
 
 ## LLM Classifier Mode
 
-If you use the `--classifier llm` option in `run-voice-tests`, utterance text will be sent to your configured LLM provider as part of a classification prompt. This follows your existing LLM provider's data handling policies. The plugin itself does not make any API calls.
+If you choose the `llm` classifier in the `run-voice-tests` skill, your coding assistant classifies each utterance with its own model. The CLI option `voice-lab run --classifier llm` is a scaffold that sends nothing.
 
 ## File Safety
 
-All output is written to `runs/`, `fixtures/`, and `governance-graph/` subdirectories of your current workspace. The plugin never writes outside your workspace.
+The skills write to the `runs/` and `fixtures/` subdirectories of your current workspace. The CLI writes to `runs/` under the folder you run it from, or beside the path you pass to `--log`.
 
 ## Reporting a Vulnerability
 
@@ -34,8 +33,8 @@ We will respond within 48 hours and provide a fix timeline.
 
 ## Auditing This Plugin
 
-This plugin is easy to audit:
-1. All files are markdown — readable in any text editor
-2. No `node_modules`, no Python packages, no compiled binaries
-3. Review any SKILL.md file to see exactly what instructions are given to the AI
-4. The `.claude-plugin/plugin.json` lists all skills and agents declared by this plugin
+This repository is small enough to audit:
+1. All files are text, with no compiled binaries
+2. Review any SKILL.md or agent file to see exactly what instructions are given to the AI
+3. Review the Python code in `src/src/` before installing the CLI
+4. `.claude-plugin/plugin.json` points to `skills/`; agents are discovered from `agents/`

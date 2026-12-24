@@ -1,3 +1,8 @@
+---
+name: review-evidence
+description: "Browse, filter, export and prune the JSONL voice test evidence log. Use when asked about past voice test runs or trends."
+---
+
 # review-evidence
 
 Review and manage the voice test evidence log: browse historical runs, compare test sets over time, export evidence for compliance or reporting, and clean up stale entries.
@@ -109,6 +114,8 @@ This will delete <N> entries. Type YES to confirm:
 ```
 
 Write the pruned log back to `runs/evidence.log.jsonl`.
+
+Each run may also have a `runs/results-<timestamp>.json` file holding its utterance text. Delete the files that belong to the removed entries (match the `timestamp` field inside each file), and include them in the count you ask the user to confirm.
 
 ### Step 7: Trend Summary
 

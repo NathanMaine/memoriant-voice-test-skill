@@ -1,0 +1,13 @@
+# Synthetic demo data. No real users or recordings.
+id: balance_demo
+description: "Clean balance-inquiry utterances for the demo"
+expected_intent: balance_inquiry
+utterances:
+  - text: "What's my account balance?"
+    tags: [clean]
+  - text: "How much money do I have in checking?"
+    tags: [clean]
+  - text: "Can you show me my balance, please?"
+    tags: [clean]
+  - text: "Tell me the balance on my savings account."
+    tags: [clean]
