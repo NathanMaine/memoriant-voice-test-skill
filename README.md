@@ -17,6 +17,22 @@ A successful run gives you a pass / fail / ambiguous result for every utterance,
 
 **No servers. No Docker.**
 
+<!-- current-status:start -->
+## Current status
+
+Last update applied: 2026-12-27.
+
+**Changed in this update**
+
+- Removed personal file paths, network addresses or contact details from the current files.
+- Made the steps for reporting a security problem unambiguous.
+- Updated `.gitignore`.
+
+**Checked**
+
+- On macOS: 106 tests pass.
+<!-- current-status:end -->
+
 ## Recent Changes
 
 | Change | What you see now |
