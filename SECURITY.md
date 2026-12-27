@@ -27,7 +27,7 @@ The skills write to the `runs/` and `fixtures/` subdirectories of your current w
 
 ## Reporting a Vulnerability
 
-If you discover a security issue, please report it privately through this repository's Security tab ("Report a vulnerability"). If that option is not there, open an issue asking for a private contact, with no details in it (do not open a public issue).
+If you discover a security issue, please report it privately through this repository's Security tab ("Report a vulnerability"). If that option is not there, open an issue that only asks for a private contact. Put no details of the vulnerability in it.
 
 We will respond within 48 hours and provide a fix timeline.
 
