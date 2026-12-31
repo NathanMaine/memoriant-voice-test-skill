@@ -32,16 +32,7 @@ Claude Sonnet 4.6 — test execution requires structured data processing and con
 
 ## Classification Protocol
 
-**Rule-based (default):**
-1. Build keyword map from expected_intent label (split on underscore/camelCase, add synonyms)
-2. Score each utterance by keyword overlap (0-5 scale)
-3. Map score to confidence: 4-5=HIGH, 2-3=MEDIUM, 0-1=LOW
-4. HIGH+correct=pass, HIGH+wrong=fail, MEDIUM=ambiguous, LOW=ambiguous
-
-**LLM classifier:**
-1. Construct zero-shot classification prompt with intent list
-2. Parse response: intent label + confidence level
-3. Match against expected_intent; same outcome mapping as above
+Load the `run-voice-tests` skill (`skills/run-voice-tests/SKILL.md`) and follow its Step 3 exactly: the accepted classifiers, the keyword map and the outcome rules. Do not use a different rule.
 
 ## Evidence Standards
 

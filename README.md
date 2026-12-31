@@ -20,17 +20,21 @@ A successful run gives you a pass / fail / ambiguous result for every utterance,
 <!-- current-status:start -->
 ## Current status
 
-Last update applied: 2026-12-27.
+Last update applied: 2026-12-30.
 
 **Changed in this update**
 
-- Removed personal file paths, network addresses or contact details from the current files.
-- Made the steps for reporting a security problem unambiguous.
-- Updated `.gitignore`.
+- The run skill now accepts the bundled test sets and uses the same pass/fail rule as the CLI.
+- Added [ROADMAP.md](ROADMAP.md): current limits, the plan and open decisions.
 
 **Checked**
 
-- On macOS: 106 tests pass.
+- On macOS: 110 tests pass.
+- One live run of the skill matched the CLI on all 75 utterances.
+
+**Not checked**
+
+- Codex CLI, Gemini CLI, the two agents and Windows.
 <!-- current-status:end -->
 
 ## Recent Changes
@@ -38,6 +42,7 @@ Last update applied: 2026-12-27.
 | Change | What you see now |
 |--------|------------------|
 | Skills carry frontmatter | Codex CLI and Gemini CLI need it to load a skill. Checked against their loader source; neither CLI was run. |
+| Skills and CLI agree | The run skill accepts the bundled test sets and follows the CLI's pass/fail rule. The rule classifier knows five labels; other labels get a warning. |
 | Tagged results are saved | Each run writes `results-<timestamp>.json`, so scoring can compare clean and noisy variants. |
 | No silent 0% from the CLI's LLM option | It warns that it makes no API call yet, and marks the evidence entry. |
 | `python -m src.cli.main` works | The commands in `src/README.md` used to exit without doing anything. |
@@ -67,7 +72,7 @@ gemini extensions install https://github.com/NathanMaine/memoriant-voice-test-sk
 
 ## How It Works
 
-There are two ways to run a test set. The **skills** are instructions your coding assistant follows. The **`voice-lab` CLI** in `src/` is ordinary Python. The skills do not call the CLI; they share test set formats and the `runs/` folder.
+There are two ways to run a test set. The **skills** are instructions your coding assistant follows. The **`voice-lab` CLI** in `src/` is ordinary Python. The skills do not call the CLI. They accept the same test set field names, apply the same rule-based pass/fail rule and share the `runs/` folder.
 
 ### System architecture
 
@@ -231,7 +236,7 @@ utterances:
     tags: [short]
 ```
 
-The CLI also accepts `test_set_id`, `expected_label` and an `id` on every utterance. Examples are in [src/fixtures/](src/fixtures/).
+The skills and CLI also accept `test_set_id`, `expected_label` and an `id` on every utterance. Examples are in [src/fixtures/](src/fixtures/).
 
 ## Robustness Score
 
@@ -285,7 +290,7 @@ voice-lab --help
 
 Evidence is appended to `runs/evidence.log.jsonl` (JSONL, one entry per run). Each run also saves its per-utterance results, with tags, to `results-<timestamp>.json` in the same folder. These files contain utterance text; `.gitignore` excludes the results files under `runs/`.
 
-The LLM classifier (`--classifier llm`) is a scaffold: it reads `LLM_API_KEY` but makes no API call yet, so every utterance is reported as `ambiguous`. Implement the call in `src/src/classifier/llm_adapter.py` and set `implemented = True` there before relying on it.
+The LLM classifier (`--classifier llm`) is a scaffold: it reads `LLM_API_KEY` but makes no API call yet, so every utterance is reported as `ambiguous`. Implement the call in `src/src/classifier/llm_adapter.py` and set `implemented = True` there before relying on it. A working version exists in the source repository and has not been brought over yet; see [ROADMAP.md](ROADMAP.md).
 
 ### Tests
 

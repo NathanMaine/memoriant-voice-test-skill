@@ -53,6 +53,8 @@ Parse all JSONL entries. Group by test set ID.
 
 If the most recent run produced per-utterance results (tagged data), load those for tag-level analysis. Check for `runs/results-<timestamp>.json` files.
 
+Each result's `confidence` is a number from 0 to 1. Band it as high (0.5 or more), medium (above 0, below 0.5) or low (0).
+
 ### Step 3: Compute Per-Tag Pass Rates
 
 Group utterances by tag and compute pass rate for each:

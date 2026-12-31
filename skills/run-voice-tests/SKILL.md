@@ -57,7 +57,16 @@ JSON format:
 }
 ```
 
-Required fields: `id`, `expected_intent`, `utterances` (each with `text`).
+Either set of field names is valid, the same as for the `voice-lab` CLI:
+
+| Meaning | Name used above | Also accepted |
+|---------|-----------------|---------------|
+| Test set ID | `id` | `test_set_id` |
+| Expected label | `expected_intent` | `expected_label` |
+
+Utterance tags come from `tags` or `metadata.tags`. An utterance may carry an `id`; if it has none, number them `u1`, `u2`, ... in order.
+
+Required fields: a test set ID, an expected label and a non-empty `utterances` list (each with `text`).
 If validation fails, report which fields are missing and stop.
 
 ### Step 3: Select Classifier
@@ -67,15 +76,57 @@ Ask the user: "Which classifier backend? Options: `rule` (keyword-matching, defa
 Default to `rule`.
 
 **Rule-based classifier:**
-- Build a keyword map per intent from the test set's `expected_intent` label
-- For each utterance, check for keyword overlap with the intent keywords
-- Confidence levels: HIGH (3+ keyword matches), MEDIUM (1-2 matches), LOW (0 matches)
-- Outcome: HIGH → expected intent → pass; MEDIUM → check; LOW → ambiguous
+
+This is the same rule the `voice-lab` CLI uses, so both give the same results. Apply the patterns literally: do not add synonyms, build your own keyword list or judge the intent yourself. Each pattern is a regular expression, searched case-insensitively anywhere in the utterance.
+
+```yaml
+# keyword-map
+balance_inquiry:
+  - '\bbalance\b'
+  - '\bhow much\b'
+  - '\baccount\b.*\b(left|have|money)\b'
+  - '\bmoney\b.*\bhave\b'
+transfer_funds:
+  - '\btransfer\b'
+  - '\bsend\b.*\bmoney\b'
+  - '\bmove\b.*\bfunds\b'
+support_request:
+  - '\bhelp\b'
+  - '\bsupport\b'
+  - '\bproblem\b'
+  - '\bissue\b'
+  - '\bspeak\b.*\bagent\b'
+cancel_service:
+  - '\bcancel\b'
+  - '\bterminate\b'
+  - '\bend\b.*\b(service|subscription|plan)\b'
+greeting:
+  - '\bhello\b'
+  - '\bhi\b'
+  - '\bhey\b'
+  - '\bgood\s+(morning|afternoon|evening)\b'
+```
+
+You can apply the patterns yourself; no code is needed. A short script is fine if running one is permitted, but if it is not, do not stop or ask: apply them yourself.
+
+For each utterance:
+
+1. Score every label above (and the expected label) by how many of its patterns match. A pattern counts once.
+2. If the highest score is 0, or two or more labels share it, the prediction is `ambiguous` with confidence 0.
+3. Otherwise the prediction is the highest-scoring label. Confidence is its score divided by its number of patterns, to 3 decimals.
+
+If the expected label is not in the map, warn `no keywords for label '<label>', so the pass rate is not meaningful`, and add that warning to the evidence note.
 
 **LLM classifier:**
-- Prompt: "Classify this utterance into one of these intents: [list intents]. Respond with the intent name and a confidence level (high/medium/low). Utterance: '<text>'"
-- Parse response for intent label and confidence
-- Compare classified intent to expected_intent
+- Prompt: "Classify this utterance into one of these intents: [list intents]. Respond with the intent name and a confidence from 0 to 1. Utterance: '<text>'"
+- Parse the response for the intent label and confidence
+
+**Outcome (both classifiers), first match wins:**
+
+1. Prediction equals the expected label (ignoring case) → `pass`, whatever the confidence
+2. Prediction is `ambiguous` → `ambiguous`
+3. Confidence is below 0.5 → `ambiguous`
+4. Otherwise → `fail`
 
 ### Step 4: Classify Each Utterance
 
@@ -85,14 +136,9 @@ For each utterance in the test set:
 |-------|-------|
 | text | original utterance text |
 | classified_intent | classifier output |
-| confidence | high / medium / low |
-| outcome | pass / fail / ambiguous |
+| confidence | number from 0 to 1 |
+| outcome | pass / fail / ambiguous, by the rules in Step 3 |
 | tags | from test set |
-
-Outcome rules:
-- `pass`: classified_intent == expected_intent AND confidence == high
-- `ambiguous`: confidence == medium OR classified_intent is unclear
-- `fail`: classified_intent != expected_intent AND confidence == high
 
 ### Step 5: Generate Report
 
@@ -113,11 +159,11 @@ Results:
   Pass rate:        <pct>%
 
 Failures:
-  "<utterance text>" → classified as: <intent> (confidence: <level>)
-  "<utterance text>" → classified as: <intent> (confidence: <level>)
+  "<utterance text>" → classified as: <intent> (confidence: <number>)
+  "<utterance text>" → classified as: <intent> (confidence: <number>)
 
 Ambiguous:
-  "<utterance text>" → no clear match (confidence: low)
+  "<utterance text>" → classified as: <intent> (confidence: <number>)
 
 Tag Breakdown:
   [clean]     <N> utterances: <pass>P / <fail>F / <ambig>A
@@ -153,7 +199,7 @@ The evidence log holds only totals. `score-robustness` needs each utterance's ta
   "test_set_id": "<id>",
   "classifier": "<rule|llm>",
   "results": [
-    {"text": "<utterance>", "tags": ["clean"], "predicted_label": "<intent>", "confidence": "<high|medium|low>", "outcome": "pass"}
+    {"text": "<utterance>", "tags": ["clean"], "predicted_label": "<intent>", "confidence": 0.25, "outcome": "pass"}
   ]
 }
 ```

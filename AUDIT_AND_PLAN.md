@@ -39,6 +39,8 @@ F1-F6 and B1 come from earlier passes. Line numbers for F7-F16 refer to commit d
 | F10 | P1 | COMPLETED | Silent failure | `src/src/classifier/llm_adapter.py:61-66`, `src/src/cli/main.py:89-106` | With `LLM_API_KEY` set, every utterance is `ambiguous`, the run reports 0%, exits 0, prints no warning and logs a normal entry. (Was B7, P2; same failure class as B1.) | Warn on stderr and mark the evidence note. | Stderr warning and evidence-note marker; stdout and exit code unchanged. `test_llm_scaffold_warns_and_marks_the_evidence` |
 | F11 | P1 | COMPLETED | Security boundary doc | `SECURITY.md:5-13,30-41` | States there is no executable code and no Python packages, but `src/` ships a Python CLI. An auditor following it would skip the code. (Was B6, P2.) | Describe `src/` accurately. | Security policy now describes `src/`, what it reads and writes; the unused `governance-graph/` claim is gone. `test_security_policy_describes_the_bundled_code` |
 | F16 | P1 | COMPLETED | Documented run does nothing | `src/README.md:37-57`, `src/src/cli/main.py` | Every documented `python -m src.cli.main` command exited 0 with no report and no log entry: there was no `__main__` guard. Found by the independent recheck. | Add the guard. | `test_documented_module_command_runs` |
+| F17 | P1 | COMPLETED | Documented run fails | `skills/run-voice-tests/SKILL.md` | The skill rejected all four bundled test sets, which use `test_set_id` / `expected_label`. Reproduced in a live run. | Accept both sets of field names, as the CLI does. | `test_skill_parity.py`; live run |
+| F18 | P1 | COMPLETED | Intent vs. implementation | `skills/run-voice-tests/SKILL.md`, `agents/voice-test-runner-agent.md` | Skills, agent and CLI each had their own pass/fail rule. On the same 54 utterances the skill passed 16.7% and the CLI 79.6%. | Skills follow the CLI rule; the agent defers to the skill. | `test_skill_parity.py`; live run |
 | B2 | P2 | DEFERRED | Evidence integrity | `src/src/cli/main.py:120` | `--note` replaces `classifier=...` in the evidence note. | Add `classifier` and `pass_rate` fields to the log. | New CLI test |
 | B5 | P2 | DEFERRED | Under-specified | `skills/score-robustness/SKILL.md:30-31` | No formula maps "low-confidence handling" or the standard deviation to 0-100, and no rule covers a missing tag, so scores are not reproducible. In the recorded demo run, consistency was left out for lack of history, capping the score at 90. | Product decision. | Worked example check |
 | F12 | P2 | DEFERRED | Error handling | `src/src/runner/loader.py:46` | A non-UTF-8 test set ends in a `UnicodeDecodeError` traceback (reproduced). | Raise `LoaderError`. | New loader test |
@@ -54,13 +56,12 @@ F1-F6 and B1 come from earlier passes. Line numbers for F7-F16 refer to commit d
 
 **Fixed after the independent recheck:** F16; a regression in the first F9 change (a results file that could not be written crashed a run already logged); the F10 warning now stops once the adapter sets `implemented = True`; the skill results format gained `confidence`; pruning now removes saved results; `.gitignore` covers results files; `SECURITY.md` no longer says skill data is processed locally.
 
+Next steps and the platform plan are in [ROADMAP.md](ROADMAP.md).
+
 **Open product decisions**
 
 - Evidence schema: the CLI and `src/SPEC.md` write `passes` / `fails`; the skills and `review-evidence` expect `pass` / `fail` / `classifier` / `pass_rate`. Choosing one changes the log contract.
-- Classification rules differ in three places. `run-voice-tests` says HIGH is 3+ keyword matches, the runner agent says 4-5, and the CLI uses keyword ratios. Under the skill's rules a short clean utterance can rarely pass.
 - In the CLI, a wrong label with confidence below 0.5 counts as `ambiguous`, not `fail` (`src/src/classifier/base.py:58-61`). The rule classifier's confidence is matched patterns divided by all patterns, so most single-keyword misroutes show as `ambiguous`.
-
-- `results-*.json` confidence is a number from the CLI and `high` / `medium` / `low` from the skill; `score-robustness` has no rule for banding numbers.
 - `.gitignore` covers results files under `runs/` only, not those written beside a `--log` path elsewhere.
 
 **Open questions (not verified)**

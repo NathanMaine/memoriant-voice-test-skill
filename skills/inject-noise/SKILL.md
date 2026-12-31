@@ -69,7 +69,7 @@ Add metadata tags (these don't change text, they add evaluation context):
 
 ### Step 1: Load Source Test Set
 
-Ask for a test set file path. Load and validate as per `run-voice-tests`.
+Ask for a test set file path. Load and validate as per `run-voice-tests`, which accepts both sets of field names. Below, `<source_id>` is the source's `id` or `test_set_id`, and the expected label is its `expected_intent` or `expected_label`. Write the output with `id` and `expected_intent`.
 
 ### Step 2: Select Noise Configuration
 
